@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio — Creative Director</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --gray: #888880;
+      --light-gray: #e0e0d8;
+      --accent: #ffffff;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.2s ease;
+    }
+    .cursor.hovering { width: 6px; height: 6px; background: var(--white); }
+    .cursor-ring.hovering { width: 52px; height: 52px; border-color: rgba(255,255,255,0.7); }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 4rem;
+      mix-blend-mode: difference;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+    .nav-links a:hover { opacity: 0.5; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8rem 4rem 6rem;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards 0.3s;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.5s;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--white);
+    }
+    .hero-desc {
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--gray);
+      max-width: 360px;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.7s;
+    }
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.9s forwards 0.9s;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 0.9rem 2.4rem;
+      border: 1px solid var(--white);
+      color: var(--white);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.4s, color 0.4s;
+    }
+    .btn-primary:hover { background: var(--white); color: var(--black); }
+    .scroll-hint {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-visual {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #111 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      animation: rotate 20s linear infinite;
+    }
+    .hero-visual::after {
+      content: '';
+      position: absolute;
+      width: 180px; height: 180px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      animation: rotate 12s linear infinite reverse;
+    }
+    .hero-monogram {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 10rem;
+      color: rgba(255,255,255,0.04);
+      letter-spacing: -0.05em;
+      z-index: 1;
+      user-select: none;
+    }
+    .hero-line {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+    .hero-number {
+      position: absolute;
+      top: 50%;
+      left: -2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+      writing-mode: vertical-rl;
+      transform: translateY(-50%);
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 1.2rem 0;
+      background: var(--black);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 22s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      color: var(--gray);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .marquee-dot {
+      color: var(--white);
+      margin: 0 1rem;
+    }
+
+    /* ABOUT */
+    .about {
+      padding: 10rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 6rem;
+      align-items: start;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gray);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .section-label::after {
+      content: '';
+      display: inline-block;
+      width: 40px; height: 1px;
+      background: var(--gray);
+    }
+    .about-text-wrap { padding-top: 0.5rem; }
+    .about-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.15;
+      margin-bottom: 2.5rem;
+    }
+    .about-headline em { font-style: italic; }
+    .about-body {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--gray);
+      max-width: 580px;
+      margin-bottom: 3rem;
+    }
+    .about-stats {
+      display: flex;
+      gap: 4rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 2.5rem;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* PROJECTS */
+    .projects { padding: 4rem 0 10rem; }
+    .projects-header {
+      padding: 0 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 5rem;
+    }
+    .projects-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1;
+    }
+    .projects-title em { font-style: italic; }
+    .projects-count {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.06);
+      line-height: 1;
+    }
+
+    .project-list { display: flex; flex-direction: column; }
+    .project-item {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 2.5rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.4s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-item:last-child { border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .project-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.02);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .project-item:hover::before { transform: scaleX(1); }
+    .project-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+    }
+    .project-info { z-index: 1; }
+    .project-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+      font-weight: 300;
+      margin-bottom: 0.4rem;
+      transition: transform 0.4s;
+    }
+    .project-item:hover .project-name { transform: translateX(8px); }
+    .project-tags {
+      display: flex;
+      gap: 1rem;
+    }
+    .project-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .project-tag::after { content: ' ·'; margin-left: 1rem; }
+    .project-tag:last-child::after { display: none; }
+    .project-arrow {
+      font-size: 1.2rem;
+      color: var(--gray);
+      transition: transform 0.3s, color 0.3s;
+      z-index: 1;
+    }
+    .project-item:hover .project-arrow { transform: translate(4px, -4px); color: var(--white); }
+
+    /* VIDEO REEL */
+    .reel-section {
+      padding: 6rem 4rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .reel-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+    .reel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      margin-bottom: 3rem;
+    }
+    .reel-frame {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+      aspect-ratio: 16/9;
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .reel-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a1a, #0d0d0d);
+    }
+    .play-btn {
+      width: 72px; height: 72px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: all 0.4s;
+    }
+    .reel-frame:hover .play-btn {
+      background: var(--white);
+      border-color: var(--white);
+    }
+    .play-btn svg { transition: fill 0.4s; }
+    .reel-frame:hover .play-btn svg path { fill: var(--black); }
+    .reel-text {
+      position: absolute;
+      bottom: 2rem;
+      left: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--gray);
+      z-index: 2;
+    }
+
+    /* CONTACT */
+    .contact {
+      padding: 10rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .contact-left .section-label { margin-bottom: 3rem; }
+    .contact-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      margin-bottom: 2rem;
+    }
+    .contact-headline em { font-style: italic; }
+    .contact-sub {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--gray);
+      margin-bottom: 3rem;
+    }
+    .contact-email {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.3s;
+    }
+    .contact-email:hover { border-color: var(--white); }
+
+    .contact-right { padding-top: 5rem; }
+    .socmed-list { list-style: none; }
+    .socmed-item {
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .socmed-item:last-child { border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .socmed-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      text-decoration: none;
+      color: var(--white);
+      transition: padding 0.3s;
+    }
+    .socmed-link:hover { padding-left: 0.5rem; }
+    .socmed-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 300;
+    }
+    .socmed-handle {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 2.5rem 4rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--gray);
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 1.5rem 2rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 8rem 2rem 5rem; }
+      .about { grid-template-columns: 1fr; gap: 3rem; padding: 6rem 2rem; }
+      .projects-header { padding: 0 2rem; }
+      .project-item { padding: 2rem 2rem; grid-template-columns: 50px 1fr auto; }
+      .contact { grid-template-columns: 1fr; gap: 4rem; padding: 6rem 2rem; }
+      .contact-right { padding-top: 0; }
+      footer { padding: 2rem; }
+      .reel-section { padding: 4rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#" class="nav-logo">YOUR NAME</a>
+    <ul class="nav-links">
+      <li><a href="#about">Tentang</a></li>
+      <li><a href="#projects">Proyek</a></li>
+      <li><a href="#contact">Kontak</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-tag">Creative Director · Video Production · Brand</p>
+      <h1 class="hero-title">
+        Crafting<br>
+        <em>Visual</em><br>
+        Stories.
+      </h1>
+      <p class="hero-desc">
+        Saya adalah seorang Creative Director yang berfokus pada video production dan brand identity — membangun narasi visual yang berkesan dan berdampak.
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn-primary">Lihat Karya</a>
+        <span class="scroll-hint">Scroll ↓</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="hero-monogram">CD</div>
+        <span class="hero-number">01 / Creative Director</span>
+      </div>
+      <div class="hero-line"></div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Video Production <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Brand Identity <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Creative Direction <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Motion Design <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Visual Storytelling <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Campaign Strategy <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Video Production <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Brand Identity <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Creative Direction <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Motion Design <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Visual Storytelling <span class="marquee-dot">·</span></span>
+      <span class="marquee-item">Campaign Strategy <span class="marquee-dot">·</span></span>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section class="about" id="about">
+    <div>
+      <p class="section-label reveal">Tentang Saya</p>
+    </div>
+    <div class="about-text-wrap">
+      <h2 class="about-headline reveal">
+        Visi yang <em>kuat</em> lahir dari<br>eksekusi yang presisi.
+      </h2>
+      <p class="about-body reveal">
+        Dengan pengalaman di dunia creative direction dan video production, saya membantu brand menemukan suara visual mereka. Dari konsep hingga produksi akhir — setiap frame adalah keputusan kreatif yang disengaja.
+        <br><br>
+        Saya percaya bahwa brand yang hebat bukan hanya terlihat baik — mereka dirasakan. Karya saya menggabungkan estetika yang kuat dengan strategi yang jelas untuk menciptakan dampak nyata.
+      </p>
+      <div class="about-stats reveal">
+        <div>
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Tahun Pengalaman</div>
+        </div>
+        <div>
+          <div class="stat-num">40+</div>
+          <div class="stat-label">Proyek Selesai</div>
+        </div>
+        <div>
+          <div class="stat-num">20+</div>
+          <div class="stat-label">Klien Brand</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="projects" id="projects">
+    <div class="projects-header reveal">
+      <div>
+        <p class="section-label" style="margin-bottom:1.5rem;">Portofolio</p>
+        <h2 class="projects-title">Selected<br><em>Works</em></h2>
+      </div>
+      <div class="projects-count">04</div>
+    </div>
+
+    <div class="project-list">
+      <div class="project-item reveal">
+        <span class="project-num">01</span>
+        <div class="project-info">
+          <h3 class="project-name">Brand Relaunch — Nama Brand</h3>
+          <div class="project-tags">
+            <span class="project-tag">Brand Identity</span>
+            <span class="project-tag">Video Campaign</span>
+            <span class="project-tag">2024</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </div>
+
+      <div class="project-item reveal">
+        <span class="project-num">02</span>
+        <div class="project-info">
+          <h3 class="project-name">Commercial TVC — Nama Klien</h3>
+          <div class="project-tags">
+            <span class="project-tag">Video Production</span>
+            <span class="project-tag">Direction</span>
+            <span class="project-tag">2024</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </div>
+
+      <div class="project-item reveal">
+        <span class="project-num">03</span>
+        <div class="project-info">
+          <h3 class="project-name">Social Campaign — Nama Proyek</h3>
+          <div class="project-tags">
+            <span class="project-tag">Content Strategy</span>
+            <span class="project-tag">Motion</span>
+            <span class="project-tag">2023</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </div>
+
+      <div class="project-item reveal">
+        <span class="project-num">04</span>
+        <div class="project-info">
+          <h3 class="project-name">Visual Identity — Nama Brand</h3>
+          <div class="project-tags">
+            <span class="project-tag">Brand System</span>
+            <span class="project-tag">Art Direction</span>
+            <span class="project-tag">2023</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reel -->
+  <section class="reel-section reveal">
+    <p class="reel-label">Showreel</p>
+    <h2 class="reel-title">Watch the <em>Reel</em></h2>
+    <div class="reel-frame" onclick="alert('Ganti dengan link YouTube/Vimeo Anda')">
+      <div class="play-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5v14l11-7L8 5z" fill="white"/>
+        </svg>
+      </div>
+      <span class="reel-text">Showreel 2024</span>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <div class="contact-left">
+      <p class="section-label reveal">Kontak</p>
+      <h2 class="contact-headline reveal">
+        Mari <em>Berkolaborasi</em><br>Bersama.
+      </h2>
+      <p class="contact-sub reveal">
+        Apakah Anda memiliki proyek brand, produksi video, atau kampanye yang ingin diwujudkan? Saya selalu terbuka untuk diskusi.
+      </p>
+      <a href="mailto:hello@yourname.com" class="contact-email reveal">
+        hello@yourname.com
+      </a>
+    </div>
+    <div class="contact-right reveal">
+      <ul class="socmed-list">
+        <li class="socmed-item">
+          <a href="#" class="socmed-link">
+            <span class="socmed-name">Instagram</span>
+            <span class="socmed-handle">@yourhandle ↗</span>
+          </a>
+        </li>
+        <li class="socmed-item">
+          <a href="#" class="socmed-link">
+            <span class="socmed-name">LinkedIn</span>
+            <span class="socmed-handle">linkedin.com/in/yourname ↗</span>
+          </a>
+        </li>
+        <li class="socmed-item">
+          <a href="#" class="socmed-link">
+            <span class="socmed-name">YouTube</span>
+            <span class="socmed-handle">@yourchannel ↗</span>
+          </a>
+        </li>
+        <li class="socmed-item">
+          <a href="#" class="socmed-link">
+            <span class="socmed-name">Vimeo</span>
+            <span class="socmed-handle">vimeo.com/yourname ↗</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-copy">© 2024 Your Name. All rights reserved.</span>
+    <span class="footer-logo">YOUR NAME</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .project-item, .reel-frame').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.classList.add('hovering');
+        ring.classList.add('hovering');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.classList.remove('hovering');
+        ring.classList.remove('hovering');
+      });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
